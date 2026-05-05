@@ -31,15 +31,19 @@ app.get('/artists', (req, res) => {
 
 app.get("/artists/:id/albums", (req, res) => {
     const stmt = db.prepare(`
-    SELECT Album.AlbumId, Album.Title
-    FROM Album
-    WHERE Album.ArtistId = ?
+        SELECT DISTINCT Album.AlbumId, Album.Title
+        FROM Album
+        JOIN Track ON Track.AlbumId = Album.AlbumId
+        WHERE Album.ArtistId = ?
+        AND Track.Milliseconds > 300000
     `);
+
     const albums = stmt.all(req.params.id);
+
     if (albums.length === 0) {
-    return res.status(404).json({ error: "No albums found" });
+        return res.status(404).json({ error: "No albums found" });
     }
-    console.log("Server running on http://localhost:3000");
+
     res.json(albums);
 });
 
